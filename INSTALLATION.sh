@@ -9,25 +9,20 @@ echo ""
 
 # STEP 1: Install Python dependencies
 echo "STEP 1: Installing Python dependencies (websockets, psutil)..."
-if command -v python3 &>/dev/null; then
-    PYTHON_CMD="python3"
-elif command -v python &>/dev/null; then
-    PYTHON_CMD="python"
-else
-    echo "[ERROR] Python is not installed or not in PATH!"
-    echo "Please install Python 3 (3.10+) and try again."
+if ! command -v python3 &>/dev/null; then
+    echo "[ERROR] Python 3 is not installed or not in PATH!"
+    echo "Please install Python 3 and try again."
     exit 1
 fi
 
+PYTHON_CMD="python3"
 echo "Using Python: $($PYTHON_CMD --version)"
 
-# Check if we need --break-system-packages (for PEP 668 managed environments)
-PIP_FLAGS=""
-if $PYTHON_CMD -m pip install --help 2>&1 | grep -q "break-system-packages"; then
-    PIP_FLAGS="--break-system-packages"
+if [ ! -d ".venv" ]; then
+    "$PYTHON_CMD" -m venv .venv
 fi
 
-$PYTHON_CMD -m pip install websockets psutil $PIP_FLAGS
+.venv/bin/python -m pip install websockets psutil
 
 echo "[OK] Python dependencies installed successfully!"
 echo ""
